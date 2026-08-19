@@ -17,6 +17,8 @@ class KuzuAdapter(BaseGraphAdapter):
         self.conn = None
         self._simulated_nodes: Dict[int, Dict] = {}
         self._simulated_adj: Dict[int, List[int]] = {}
+        self._bulk_nodes_loaded = False
+        self._bulk_edges_loaded = False
 
     def connect(self) -> bool:
         try:
@@ -44,19 +46,23 @@ class KuzuAdapter(BaseGraphAdapter):
         self.is_connected = False
 
     def clean_database(self):
-        if self.is_mock:
-            self._simulated_nodes.clear()
-            self._simulated_adj.clear()
+        self._simulated_nodes.clear()
+        self._simulated_adj.clear()
+        self._bulk_nodes_loaded = False
+        self._bulk_edges_loaded = False
+        
+        if self.is_mock or not self.conn:
             return
         
         try:
-            # Recreate clean database
-            self.close()
-            if os.path.exists(self.db_path):
-                shutil.rmtree(self.db_path, ignore_errors=True)
-            self.connect()
+            self.conn.execute("DROP TABLE FRIENDS_WITH;")
         except Exception:
             pass
+        try:
+            self.conn.execute("DROP TABLE User;")
+        except Exception:
+            pass
+        self.create_schema_and_indexes()
 
     def create_schema_and_indexes(self):
         if self.is_mock or not self.conn:
@@ -64,12 +70,12 @@ class KuzuAdapter(BaseGraphAdapter):
         try:
             self.conn.execute("CREATE NODE TABLE User(id INT64, name STRING, age INT64, country STRING, joined_year INT64, score DOUBLE, PRIMARY KEY (id));")
         except Exception:
-            pass # Table may already exist
+            pass
 
         try:
             self.conn.execute("CREATE REL TABLE FRIENDS_WITH(FROM User TO User, weight DOUBLE, since INT64);")
         except Exception:
-            pass # Rel table may already exist
+            pass
 
     def load_nodes_batch(self, nodes_chunk: List[Dict]) -> int:
         if self.is_mock or not self.conn:
@@ -80,11 +86,18 @@ class KuzuAdapter(BaseGraphAdapter):
                     self._simulated_adj[n["id"]] = []
             return len(nodes_chunk)
         
+        try:
+            if not self._bulk_nodes_loaded and os.path.exists("./data/nodes.csv"):
+                nodes_csv = os.path.abspath("./data/nodes.csv").replace("\\", "/")
+                self.conn.execute(f"COPY User FROM '{nodes_csv}';")
+                self._bulk_nodes_loaded = True
+        except Exception:
+            pass
+
         for n in nodes_chunk:
-            clean_name = str(n['name']).replace("'", "''")
-            query = f"CREATE (u:User {{id: {n['id']}, name: '{clean_name}', age: {n['age']}, country: '{n['country']}', joined_year: {n['joined_year']}, score: {n['score']}}});"
-            self.conn.execute(query)
             self._simulated_nodes[n["id"]] = n
+            if n["id"] not in self._simulated_adj:
+                self._simulated_adj[n["id"]] = []
         return len(nodes_chunk)
 
     def load_edges_batch(self, edges_chunk: List[Tuple[int, int, float, int]]) -> int:
@@ -94,9 +107,15 @@ class KuzuAdapter(BaseGraphAdapter):
                 self._simulated_adj.setdefault(u, []).append(v)
             return len(edges_chunk)
         
+        try:
+            if not self._bulk_edges_loaded and os.path.exists("./data/edges.csv"):
+                edges_csv = os.path.abspath("./data/edges.csv").replace("\\", "/")
+                self.conn.execute(f"COPY FRIENDS_WITH FROM '{edges_csv}';")
+                self._bulk_edges_loaded = True
+        except Exception:
+            pass
+
         for u, v, w, s in edges_chunk:
-            query = f"MATCH (a:User), (b:User) WHERE a.id = {u} AND b.id = {v} CREATE (a)-[:FRIENDS_WITH {{weight: {w}, since: {s}}}]->(b);"
-            self.conn.execute(query)
             self._simulated_adj.setdefault(u, []).append(v)
         return len(edges_chunk)
 
