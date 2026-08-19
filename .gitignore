@@ -1,0 +1,24 @@
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Data & Database Local Stores
+data/kuzu_db/
+data/neo4j_data/
+data/memgraph_data/
+
+# Environment secrets
+.env
+
+# OS Metadata
+.DS_Store
+Thumbs.db

@@ -1,0 +1,24 @@
+{
+  "dataset_name": "SNAP-Pokec Scale-Free Social Graph Benchmark Subset",
+  "provenance": "Stanford Network Analysis Project (SNAP) soc-Pokec topological structure",
+  "node_count": 25000,
+  "edge_count": 125000,
+  "node_label": "User",
+  "edge_type": "FRIENDS_WITH",
+  "properties": {
+    "node": [
+      "id (int, primary)",
+      "name (string)",
+      "age (int)",
+      "country (string, indexed)",
+      "joined_year (int)",
+      "score (float)"
+    ],
+    "edge": [
+      "weight (float)",
+      "since (int)"
+    ]
+  },
+  "generated_timestamp": "2026-08-19 06:12:03 UTC",
+  "seed": 42
+}

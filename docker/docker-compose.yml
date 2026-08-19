@@ -1,0 +1,69 @@
+version: '3.8'
+
+# ==============================================================================
+# FAIRNESS SPECIFICATION:
+# Every database container is capped to exactly:
+# - CPU: 0.5 vCPU (50% of single core)
+# - RAM: 256 MB hard limit
+# Matches CognoDB Cloud c0 free tier specification.
+# ==============================================================================
+
+services:
+  # 1. Neo4j Community (Bolt port 7687)
+  neo4j:
+    image: neo4j:5.18-community
+    container_name: benchmark-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474" # HTTP Browser
+      - "7687:7687" # Bolt Protocol
+    environment:
+      - NEO4J_AUTH=neo4j/benchmark_password123
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_memory_heap_initial__size=96m
+      - NEO4J_dbms_memory_heap_max__size=128m
+      - NEO4J_dbms_memory_pagecache_size=64m
+      - NEO4J_dbms_security_allow__csv__import__from__file__urls=true
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  # 2. Memgraph (Bolt port 7688)
+  memgraph:
+    image: memgraph/memgraph:latest
+    container_name: benchmark-memgraph
+    restart: unless-stopped
+    ports:
+      - "7688:7687" # Bolt Protocol mapped to 7688
+      - "7444:7444" # Web console
+    command: ["--memory-limit=220", "--query-execution-timeout-sec=30", "--log-level=WARNING"]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  # 3. FalkorDB (Redis graph port 6379)
+  falkordb:
+    image: falkordb/falkordb:latest
+    container_name: benchmark-falkordb
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["--maxmemory", "220mb", "--maxmemory-policy", "noeviction"]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M

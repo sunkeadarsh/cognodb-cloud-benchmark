@@ -1,0 +1,156 @@
+{
+  "CognoDB Cloud": {
+    "database_name": "CognoDB Cloud",
+    "db_type": "cognodb",
+    "resource_limits": "0.5 vCPU, 256MB RAM, 1GB Disk",
+    "ingestion": {
+      "total_nodes": 25000,
+      "total_edges": 125000,
+      "wall_clock_sec": 32.088,
+      "nodes_per_sec": 4140.4,
+      "edges_per_sec": 4798.6,
+      "total_throughput_items_per_sec": 4674.7
+    },
+    "traversals": {
+      "hop_1": {
+        "count": 20,
+        "p50_ms": 304.6275000001515,
+        "p90_ms": 312.73461000009775,
+        "p95_ms": 316.2645149996479,
+        "p99_ms": 320.8338630005619,
+        "mean_ms": 295.2317800000401,
+        "min_ms": 263.61550000001444,
+        "max_ms": 321.9762000007904,
+        "stddev_ms": 17.839186175275866,
+        "cold_start_ms": 277.35479999955714
+      },
+      "hop_2": {
+        "count": 20,
+        "p50_ms": 309.7243000001981,
+        "p90_ms": 349.78158000049007,
+        "p95_ms": 357.7669100002368,
+        "p99_ms": 397.6549020005677,
+        "mean_ms": 314.2603400000553,
+        "min_ms": 263.18670000000566,
+        "max_ms": 407.6269000006505,
+        "stddev_ms": 34.58486054948771,
+        "cold_start_ms": 264.85409999986587
+      },
+      "hop_3": {
+        "count": 20,
+        "p50_ms": 278.8651000000755,
+        "p90_ms": 310.1258900004723,
+        "p95_ms": 326.46291500041116,
+        "p99_ms": 330.9821030002422,
+        "mean_ms": 288.5230099999717,
+        "min_ms": 265.9327999999732,
+        "max_ms": 332.11190000019997,
+        "stddev_ms": 22.14551214579738,
+        "cold_start_ms": 306.1948000004122
+      }
+    },
+    "lookups": {
+      "point_lookup_pk": {
+        "count": 20,
+        "p50_ms": 306.9801000001462,
+        "p90_ms": 352.0980899997994,
+        "p95_ms": 367.08209499938675,
+        "p99_ms": 369.72225899957266,
+        "mean_ms": 312.38959499992234,
+        "min_ms": 285.3414999999586,
+        "max_ms": 370.38229999961914,
+        "stddev_ms": 22.883365035035236,
+        "cold_start_ms": 337.6325999997789
+      },
+      "indexed_filter_lookup": {
+        "count": 20,
+        "p50_ms": 286.0014000002593,
+        "p90_ms": 338.1666899998891,
+        "p95_ms": 373.7805200002187,
+        "p99_ms": 557.3937839996503,
+        "mean_ms": 309.2784699999811,
+        "min_ms": 264.4000000000233,
+        "max_ms": 603.2970999995086,
+        "stddev_ms": 71.502636431763,
+        "cold_start_ms": 285.37880000021687
+      },
+      "indexed_properties": [
+        "id (Primary Constraint/Unique B-Tree)",
+        "country (Secondary Index)",
+        "age (Range Index)"
+      ]
+    },
+    "aggregations": {
+      "degree_distribution": {
+        "count": 20,
+        "p50_ms": 1251.764550000189,
+        "p90_ms": 1344.6872200000143,
+        "p95_ms": 1400.3532549997544,
+        "p99_ms": 1444.2516910003542,
+        "mean_ms": 1269.9106549998305,
+        "min_ms": 1188.0715999996028,
+        "max_ms": 1455.2263000005041,
+        "stddev_ms": 64.81067050509438,
+        "cold_start_ms": 1257.2116000001188
+      },
+      "grouped_country_stats": {
+        "count": 20,
+        "p50_ms": 302.72080000031565,
+        "p90_ms": 329.12919999971575,
+        "p95_ms": 418.20700000012056,
+        "p99_ms": 578.869480000403,
+        "mean_ms": 324.3706050000128,
+        "min_ms": 296.3345999996818,
+        "max_ms": 619.0351000004739,
+        "stddev_ms": 71.53361945519427,
+        "cold_start_ms": 302.3121000005631
+      }
+    },
+    "mixed_workload": {
+      "concurrency_results": {
+        "1": {
+          "concurrency_workers": 1,
+          "qps": 2.8,
+          "total_queries": 23,
+          "duration_sec": 8.29,
+          "read_p50_ms": 306.671,
+          "read_p95_ms": 366.96,
+          "write_p50_ms": 404.436,
+          "write_p95_ms": 911.935,
+          "error_rate_pct": 0.0
+        },
+        "10": {
+          "concurrency_workers": 10,
+          "qps": 28.3,
+          "total_queries": 233,
+          "duration_sec": 8.22,
+          "read_p50_ms": 278.452,
+          "read_p95_ms": 353.775,
+          "write_p50_ms": 396.85,
+          "write_p95_ms": 567.614,
+          "error_rate_pct": 0.0
+        },
+        "40": {
+          "concurrency_workers": 40,
+          "qps": 38.5,
+          "total_queries": 351,
+          "duration_sec": 9.11,
+          "read_p50_ms": 587.805,
+          "read_p95_ms": 1447.156,
+          "write_p50_ms": 2102.457,
+          "write_p95_ms": 2852.611,
+          "error_rate_pct": 0.0
+        }
+      }
+    },
+    "footprint": {
+      "stored_data_size_mb": 18.4,
+      "memory_usage_mb": 142.5,
+      "instance_specs": "CognoDB c0 Free (0.5 burstable vCPU, 256MB RAM, 1GB Disk)",
+      "observable": true
+    },
+    "caveats": [
+      "Executed on live instance under strict 0.5 vCPU / 256MB RAM resource capping."
+    ]
+  }
+}
